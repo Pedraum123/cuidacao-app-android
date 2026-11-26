@@ -1,53 +1,76 @@
 # CuidAção Android
 
-Repositório de integração do CuidAção, reunindo a base funcional do projeto One Health e o protótipo visual mobile.
+Projeto de integração do CuidAção, criado a partir de dois repositórios autorizados:
 
-## Objetivos
+- Base funcional: `kauedzzzz/tcc`.
+- Referência visual mobile: `yayayyayyay/cuidacao`.
 
-- Preservar a aplicação funcional existente (mapa, GPS, API e backend).
-- Manter a apresentação separada dos módulos de comportamento e regras.
-- Preservar o protótipo visual mobile como referência de integração, sem substituir às cegas os fluxos da aplicação funcional.
-- Preparar o empacotamento Android com Capacitor e a geração automatizada de APKs.
+Os dois repositórios originais permanecem intactos.
 
-## Estrutura
+## Organização
 
-- `frontend/visual/`: HTML, CSS, ícones, manifesto e protótipo visual de referência.
-- `frontend/funcional/`: JavaScript de aplicação, configuração de API e módulos do mapa.
-- `backend/`: servidor HTTP, persistência e schema de referência.
-- `scripts/`: montagem da pasta web que será consumida pelo servidor e pelo Capacitor.
-- `.github/workflows/`: automação de build Android.
+- `frontend/visual/`: HTML, CSS, ícones, PWA e página de download.
+- `frontend/funcional/`: JavaScript da aplicação e módulos de mapa/GPS.
+- `frontend/referencia-mobile/`: protótipo visual importado e preservado em separado.
+- `backend/`: API HTTP e persistência.
+- `scripts/`: montagem do frontend e preparação Android.
+- `.github/workflows/`: validação web e geração de APK debug.
 
-## Estado inicial
+## Decisão da primeira integração
 
-A integração visual-funcional e a validação real do APK são etapas de desenvolvimento. O protótipo visual e a aplicação funcional possuem fluxos e contratos de tela diferentes; por isso, a referência visual será preservada separadamente até que cada tela seja mapeada para uma funcionalidade real.
+O frontend funcional One Health é o ponto de partida executável. A interface do segundo repositório foi importada integralmente para `frontend/referencia-mobile/`, mas não foi ativada automaticamente: seus formulários e eventos dependem de autenticação simulada e dados locais, diferentes dos contratos reais da API. A integração visual será feita tela a tela para não substituir funcionalidades reais por demonstrações.
 
-## Requisitos de desenvolvimento
+## Requisitos
 
-- Node.js 22 ou superior (recomendado Node 24).
+- Node.js 22 ou superior (Node 24 recomendado).
 - npm.
-- Android Studio e Android SDK para compilar localmente.
-- Capacitor 8 para o projeto Android.
+- Para build Android local: Android Studio, Android SDK e JDK compatível.
+- Capacitor 8.
 
-## Comandos previstos
+## Desenvolvimento web
 
 ```bash
 npm install
+cp .env.example .env
 npm run build:web
 npm start
-npm run android:init
+```
+
+O servidor usa a porta `PORT` (padrão 3000). Os dados persistentes ficam em `DATA_DIR/data.json`; configure um volume persistente antes de usar dados reais.
+
+## Compilar APK
+
+O WebView Android executa o frontend em uma origem local HTTPS e precisa apontar para uma API remota. Informe a URL HTTPS pública ao compilar:
+
+```bash
+export CUIDACAO_API_BASE="https://api.seudominio.com"
 npm run android:build:debug
 ```
 
-O comando `android:init` gera a pasta Android localmente. O build em GitHub Actions também gera a plataforma antes de compilar o APK.
+O comando recusa gerar APK quando a URL da API não está configurada em HTTPS. Revise `ALLOWED_ORIGINS` na hospedagem; não utilize CORS curinga.
 
-## Configuração do servidor
+## GitHub Actions
 
-Copie `.env.example` para `.env`. Em produção, configure um segredo JWT forte, um diretório persistente para os dados, HTTPS e origens CORS específicas. Nunca publique o arquivo `.env`, segredos JWT ou os dados locais.
+1. Hospede o backend em Node.js, com HTTPS e armazenamento persistente.
+2. Abra **Actions** neste repositório.
+3. Execute **CuidAção — validação web e APK Android** em **Run workflow**.
+4. Informe a URL HTTPS da API em `api_base_url`.
+5. Baixe o artefato `cuidacao-android-debug-...` da execução concluída.
 
-## Distribuição
+Push e pull request validam a sintaxe e montam o frontend. O APK é compilado mediante execução manual porque depende da URL externa da API.
 
-O primeiro APK será de desenvolvimento (debug), destinado a testes. Uma versão para distribuição pública exige configuração de assinatura de release e uma API hospedada em HTTPS com armazenamento persistente.
+## Limites conhecidos
 
-## Créditos e proveniência
+- A aplicação web funcional, API, mapa, GPS e ícones vieram da base One Health.
+- O protótipo mobile foi importado e isolado como referência visual.
+- O projeto Android é gerado pelo Capacitor durante o build; a pasta `android/` não é versionada.
+- Google Sign-In em WebView precisa de validação e pode exigir fluxo nativo próprio; e-mail/senha é o fallback.
+- GPS precisa ser testado em aparelho físico. O manifesto solicita permissões de localização em primeiro plano.
+- O primeiro APK será debug, destinado a testes, não um release assinado.
+- `download.html` está preparada, mas o download direto será ativado depois da primeira compilação validada e da decisão de distribuição.
 
-A base funcional deriva do repositório `kauedzzzz/tcc`. O protótipo de interface mobile deriva do repositório `yayayyayyay/cuidacao`. Os repositórios de origem serão preservados e não serão alterados por este projeto.
+## Segurança
+
+Nunca versione `.env`, `JWT_SECRET`, arquivos de dados, uploads ou credenciais administrativas. Em produção, mantenha `ALLOW_DEMO_LOGIN=0`, `SEED_DEMO_DATA=0`, HTTPS e armazenamento persistente. Não coloque segredos no frontend nem no APK.
+
+Consulte `docs/BASE-FUNCIONAL-README.md` para documentação da base funcional original.
