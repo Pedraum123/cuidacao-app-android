@@ -1,0 +1,73 @@
+name: CuidAção — validação web e APK Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "URL HTTPS pública da API (ex.: https://api.seudominio.com)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-web:
+    name: Validar e montar frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Verificar sintaxe
+        run: npm run test:syntax
+      - name: Montar frontend web
+        run: npm run build:web
+      - name: Guardar frontend montado
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuidacao-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-android:
+    name: Compilar APK debug
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Compilar APK
+        env:
+          CUIDACAO_API_BASE: ${{ inputs.api_base_url }}
+        run: npm run android:build:debug
+      - name: Publicar APK de teste
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuidacao-android-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
