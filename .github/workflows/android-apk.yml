@@ -52,6 +52,7 @@ jobs:
           mkdir -p assets
           cp frontend/visual/icons/icon-1024-source.png assets/icon-only.png
           cp frontend/visual/icons/icon-1024-source.png assets/icon-foreground.png
+          cp frontend/visual/icons/icon-1024-source.png assets/icon-background.png
           npx -y @capacitor/assets generate --android --iconBackgroundColor '#064E3B' --iconBackgroundColorDark '#064E3B' --splashBackgroundColor '#064E3B' --splashBackgroundColorDark '#064E3B'
 
       - name: Adicionar permissões de Notificações, GPS e Câmera
