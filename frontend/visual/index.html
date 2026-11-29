@@ -83,6 +83,19 @@
           class="hidden mt-3 w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition"
         >
           📲 Instalar o app CuidAção no celular
+      <a
+  id="btn-download-apk-direct"
+  href="https://github.com/Pedraum123/cuidacao-app-android/releases/latest/download/cuidacao.apk"
+  download="cuidacao.apk"
+  class="w-full mt-3 py-3 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-semibold text-sm flex items-center justify-center gap-2 transition"
+>
+  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+  <span>Baixar App Android (.apk)</span>
+</a>
       </button>
       <a href="download.html" class="block mt-2 w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 transition">📦 Baixar APK Android</a>
 
@@ -1198,6 +1211,13 @@
   <script src="js/map/pharmacies-data.js?v=6"></script>
   <script src="js/map/pharmacy-layer.js?v=6"></script>
   <script src="js/app.js?v=6"></script>
+
+<script>
+  if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+    const apkBtn = document.getElementById('btn-download-apk-direct');
+    if (apkBtn) apkBtn.style.display = 'none';
+  }
+</script>
 </body>
 </html>
 
