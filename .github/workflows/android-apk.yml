@@ -57,8 +57,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
