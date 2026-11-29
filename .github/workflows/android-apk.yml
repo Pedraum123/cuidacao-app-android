@@ -41,12 +41,21 @@ jobs:
       - name: Instalar dependências do Capacitor
         run: npm install --no-audit --no-fund
 
-      - name: Criar projeto Android e compilar APK debug
+      - name: Criar projeto Android e sincronizar arquivos web
         run: |
           rm -rf android
           npx cap add android
           npx cap sync android
-          cd android
+
+      - name: Aplicar ícone oficial do CuidAção no Android
+        run: |
+          mkdir -p assets
+          cp frontend/visual/icons/icon-1024-source.png assets/icon-only.png
+          npx -y @capacitor/assets generate --android --iconBackgroundColor '#064E3B' --iconBackgroundColorDark '#064E3B' --splashBackgroundColor '#064E3B' --splashBackgroundColorDark '#064E3B'
+
+      - name: Compilar APK debug
+        working-directory: android
+        run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
