@@ -51,10 +51,20 @@ jobs:
       - name: Baixar código da branch
         uses: actions/checkout@v4
 
+      - name: Garantir AppIcon em PNG verdadeiro 1024x1024
+        run: sips -s format png -z 1024 1024 ios-xcode/CuidAcao/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png --out ios-xcode/CuidAcao/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+
+      - name: Garantir AppIcon em PNG verdadeiro 1024x1024
+        run: sips -s format png -z 1024 1024 ios-xcode/CuidAcao/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png --out ios-xcode/CuidAcao/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+
       - name: Compilar projeto Xcode (sem assinatura para sideload/Xcode)
         working-directory: ios-xcode
         run: |
           xcodebuild \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
             -project CuidAcao.xcodeproj \
             -scheme CuidAcao \
             -configuration Release \
