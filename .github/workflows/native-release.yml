@@ -1,0 +1,119 @@
+name: CuidAção — Release Nativa (Kotlin Android + Xcode iOS)
+
+on:
+  push:
+    branches: [ native-kotlin-ios ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-kotlin:
+    name: Compilar Android Nativo (Kotlin + Jetpack Compose)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código da branch
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK Nativo (Kotlin)
+        working-directory: android-kotlin
+        run: gradle assembleDebug --no-daemon
+
+      - name: Preparar arquivos separados do Android
+        run: |
+          cp android-kotlin/app/build/outputs/apk/debug/app-debug.apk cuidacao-android-kotlin.apk
+          zip -r cuidacao-android-kotlin-projeto.zip android-kotlin -x "android-kotlin/.gradle/*" "android-kotlin/app/build/*" "android-kotlin/build/*"
+
+      - name: Enviar artefatos Android
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-kotlin-release
+          path: |
+            cuidacao-android-kotlin.apk
+            cuidacao-android-kotlin-projeto.zip
+
+  build-ios-xcode:
+    name: Compilar iOS Nativo (SwiftUI + Xcode)
+    runs-on: macos-15
+    steps:
+      - name: Baixar código da branch
+        uses: actions/checkout@v4
+
+      - name: Compilar projeto Xcode (sem assinatura para sideload/Xcode)
+        working-directory: ios-xcode
+        run: |
+          xcodebuild \
+            -project CuidAcao.xcodeproj \
+            -scheme CuidAcao \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empacotar IPA unsigned e projeto Xcode separadinhos
+        run: |
+          mkdir -p Payload
+          cp -R ios-xcode/build/Build/Products/Release-iphoneos/CuidAcao.app Payload/
+          zip -r cuidacao-ios-unsigned.ipa Payload
+          rm -rf Payload ios-xcode/build
+          zip -r cuidacao-ios-xcode-projeto.zip ios-xcode
+
+      - name: Enviar artefatos iOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode-release
+          path: |
+            cuidacao-ios-unsigned.ipa
+            cuidacao-ios-xcode-projeto.zip
+
+  publish-native-release:
+    name: Publicar Release Separada no GitHub
+    needs: [build-android-kotlin, build-ios-xcode]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar artefatos Android
+        uses: actions/download-artifact@v4
+        with:
+          name: android-kotlin-release
+          path: release-assets
+
+      - name: Baixar artefatos iOS
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-xcode-release
+          path: release-assets
+
+      - name: Publicar na Release native-v2.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: native-v2.0.0
+          name: CuidAção Nativo v2.0.0 (Kotlin Android + Xcode iOS)
+          make_latest: false
+          fail_on_unmatched_files: true
+          body: |
+            ## CuidAção 100% Nativo — Downloads Separados
+            Esta release é compilada automaticamente a partir da branch `native-kotlin-ios` (mantendo a `main` em Capacitor intacta):
+            - **`cuidacao-android-kotlin.apk`** — Aplicativo Android 100% nativo em Kotlin + Jetpack Compose (pronto para instalar).
+            - **`cuidacao-android-kotlin-projeto.zip`** — Projeto Android Studio completo em Kotlin.
+            - **`cuidacao-ios-unsigned.ipa`** — Build iOS nativo em SwiftUI/Xcode (sem assinatura, para sideload via AltStore/Sideloadly ou assinatura no Xcode).
+            - **`cuidacao-ios-xcode-projeto.zip`** — Projeto Xcode (`CuidAcao.xcodeproj`) completo em SwiftUI pronto para abrir no Mac.
+          files: |
+            release-assets/cuidacao-android-kotlin.apk
+            release-assets/cuidacao-android-kotlin-projeto.zip
+            release-assets/cuidacao-ios-unsigned.ipa
+            release-assets/cuidacao-ios-xcode-projeto.zip

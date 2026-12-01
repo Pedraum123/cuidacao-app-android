@@ -1,0 +1,281 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		817598C66263CEF3840F1C89 /* CuidAcaoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437C883B4219423F42032C52 /* CuidAcaoApp.swift */; };
+		15A0E9F833A5F8B518630F01 /* CuidAcaoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91F195200B313E7F4F2AFD0 /* CuidAcaoData.swift */; };
+		61B67C7073B49B668FBC9DE1 /* ViaCepService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B109C337918149D3A599BF6 /* ViaCepService.swift */; };
+		5B6A22DC927206941FAFD3FA /* CuidAcaoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17ECF0C3CA9F6CA5E595C802 /* CuidAcaoModels.swift */; };
+		CEC4659546AF024A6A847DAE /* CuidAcaoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529E9F2234ED822C262EAA1F /* CuidAcaoStore.swift */; };
+		96A74CE3CE363BA4BC24337C /* CuidAcaoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408DEC92C909C20D2498A0C6 /* CuidAcaoTheme.swift */; };
+		827C0C0213BAD5A270C7812C /* ComunidadeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC4B49335FA2F4FED122043 /* ComunidadeView.swift */; };
+		2114401398C2E216BC59A223 /* ConfiguracoesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A934F1615FAC7848A91234F /* ConfiguracoesView.swift */; };
+		72E80125EAF79AC4022B006C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1C233E3626903C617B599C /* ContentView.swift */; };
+		2725C4AC192812D509164486 /* DenunciasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A288608177E5C0DC390757 /* DenunciasView.swift */; };
+		792DC5CBA1715F8B71C2DB03 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F628C366DFB1684C45D06A /* HomeView.swift */; };
+		2DBD9F4C43BF789AA83958E0 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40584E2CC2C29CCE71AD53DC /* LoginView.swift */; };
+		E331D2752F0AFAA1CE4B12AD /* MapaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6F37D849C0A9495AB37837 /* MapaView.swift */; };
+		E239C25D0078E83EC45136D4 /* SaudeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBD7985CA85F6CF4B0B5965B /* SaudeView.swift */; };
+		CD406979F77F761A7AF4E59A /* SheetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54521195D7423168A21B384 /* SheetsView.swift */; };
+		17245F1F0A0BBDE111826AA6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAB5CB8285FF21E8F76C0E19 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		437C883B4219423F42032C52 /* CuidAcaoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CuidAcaoApp.swift"; path = "CuidAcao/CuidAcaoApp.swift"; sourceTree = "<group>"; };
+		A91F195200B313E7F4F2AFD0 /* CuidAcaoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CuidAcaoData.swift"; path = "CuidAcao/Data/CuidAcaoData.swift"; sourceTree = "<group>"; };
+		7B109C337918149D3A599BF6 /* ViaCepService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViaCepService.swift"; path = "CuidAcao/Data/ViaCepService.swift"; sourceTree = "<group>"; };
+		17ECF0C3CA9F6CA5E595C802 /* CuidAcaoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CuidAcaoModels.swift"; path = "CuidAcao/Models/CuidAcaoModels.swift"; sourceTree = "<group>"; };
+		529E9F2234ED822C262EAA1F /* CuidAcaoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CuidAcaoStore.swift"; path = "CuidAcao/State/CuidAcaoStore.swift"; sourceTree = "<group>"; };
+		408DEC92C909C20D2498A0C6 /* CuidAcaoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CuidAcaoTheme.swift"; path = "CuidAcao/Theme/CuidAcaoTheme.swift"; sourceTree = "<group>"; };
+		6EC4B49335FA2F4FED122043 /* ComunidadeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ComunidadeView.swift"; path = "CuidAcao/Views/ComunidadeView.swift"; sourceTree = "<group>"; };
+		9A934F1615FAC7848A91234F /* ConfiguracoesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ConfiguracoesView.swift"; path = "CuidAcao/Views/ConfiguracoesView.swift"; sourceTree = "<group>"; };
+		CA1C233E3626903C617B599C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentView.swift"; path = "CuidAcao/Views/ContentView.swift"; sourceTree = "<group>"; };
+		D7A288608177E5C0DC390757 /* DenunciasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DenunciasView.swift"; path = "CuidAcao/Views/DenunciasView.swift"; sourceTree = "<group>"; };
+		84F628C366DFB1684C45D06A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeView.swift"; path = "CuidAcao/Views/HomeView.swift"; sourceTree = "<group>"; };
+		40584E2CC2C29CCE71AD53DC /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LoginView.swift"; path = "CuidAcao/Views/LoginView.swift"; sourceTree = "<group>"; };
+		6D6F37D849C0A9495AB37837 /* MapaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MapaView.swift"; path = "CuidAcao/Views/MapaView.swift"; sourceTree = "<group>"; };
+		DBD7985CA85F6CF4B0B5965B /* SaudeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SaudeView.swift"; path = "CuidAcao/Views/SaudeView.swift"; sourceTree = "<group>"; };
+		B54521195D7423168A21B384 /* SheetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SheetsView.swift"; path = "CuidAcao/Views/SheetsView.swift"; sourceTree = "<group>"; };
+		FAB5CB8285FF21E8F76C0E19 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = CuidAcao/Assets.xcassets; sourceTree = "<group>"; };
+		27359E5A44F2EA4B3F33014E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = CuidAcao/Info.plist; sourceTree = "<group>"; };
+		2AE9A095C52C5E8905C77A5A /* CuidAcao.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CuidAcao.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		424153ED3CD079DB4DB459AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		518DA81DB9B99529C0C0AEBE = {
+			isa = PBXGroup;
+			children = (
+				812176E9364C540B6A346D4D /* CuidAcao */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		812176E9364C540B6A346D4D /* CuidAcao */ = {
+			isa = PBXGroup;
+			children = (
+				437C883B4219423F42032C52 /* CuidAcaoApp.swift */,
+				A91F195200B313E7F4F2AFD0 /* CuidAcaoData.swift */,
+				7B109C337918149D3A599BF6 /* ViaCepService.swift */,
+				17ECF0C3CA9F6CA5E595C802 /* CuidAcaoModels.swift */,
+				529E9F2234ED822C262EAA1F /* CuidAcaoStore.swift */,
+				408DEC92C909C20D2498A0C6 /* CuidAcaoTheme.swift */,
+				6EC4B49335FA2F4FED122043 /* ComunidadeView.swift */,
+				9A934F1615FAC7848A91234F /* ConfiguracoesView.swift */,
+				CA1C233E3626903C617B599C /* ContentView.swift */,
+				D7A288608177E5C0DC390757 /* DenunciasView.swift */,
+				84F628C366DFB1684C45D06A /* HomeView.swift */,
+				40584E2CC2C29CCE71AD53DC /* LoginView.swift */,
+				6D6F37D849C0A9495AB37837 /* MapaView.swift */,
+				DBD7985CA85F6CF4B0B5965B /* SaudeView.swift */,
+				B54521195D7423168A21B384 /* SheetsView.swift */,
+				FAB5CB8285FF21E8F76C0E19 /* Assets.xcassets */,
+				27359E5A44F2EA4B3F33014E /* Info.plist */,
+			);
+			name = CuidAcao;
+			sourceTree = "<group>";
+		};
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2AE9A095C52C5E8905C77A5A /* CuidAcao.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5629B524740E596629D89F8E /* CuidAcao */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "CuidAcao" */;
+			buildPhases = (
+				7A70D71C385290AF96BF1031 /* Sources */,
+				424153ED3CD079DB4DB459AF /* Frameworks */,
+				285BB1C1430063331E9F5DD0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CuidAcao;
+			productName = CuidAcao;
+			productReference = 2AE9A095C52C5E8905C77A5A /* CuidAcao.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		75247572DF3E10879EEDED03 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "CuidAcao" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"pt-BR",
+				Base,
+			);
+			mainGroup = 518DA81DB9B99529C0C0AEBE;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5629B524740E596629D89F8E /* CuidAcao */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		285BB1C1430063331E9F5DD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17245F1F0A0BBDE111826AA6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7A70D71C385290AF96BF1031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				817598C66263CEF3840F1C89 /* CuidAcaoApp.swift in Sources */,
+				15A0E9F833A5F8B518630F01 /* CuidAcaoData.swift in Sources */,
+				61B67C7073B49B668FBC9DE1 /* ViaCepService.swift in Sources */,
+				5B6A22DC927206941FAFD3FA /* CuidAcaoModels.swift in Sources */,
+				CEC4659546AF024A6A847DAE /* CuidAcaoStore.swift in Sources */,
+				96A74CE3CE363BA4BC24337C /* CuidAcaoTheme.swift in Sources */,
+				827C0C0213BAD5A270C7812C /* ComunidadeView.swift in Sources */,
+				2114401398C2E216BC59A223 /* ConfiguracoesView.swift in Sources */,
+				72E80125EAF79AC4022B006C /* ContentView.swift in Sources */,
+				2725C4AC192812D509164486 /* DenunciasView.swift in Sources */,
+				792DC5CBA1715F8B71C2DB03 /* HomeView.swift in Sources */,
+				2DBD9F4C43BF789AA83958E0 /* LoginView.swift in Sources */,
+				E331D2752F0AFAA1CE4B12AD /* MapaView.swift in Sources */,
+				E239C25D0078E83EC45136D4 /* SaudeView.swift in Sources */,
+				CD406979F77F761A7AF4E59A /* SheetsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		C19BB360D63F1BA9F02BAB59 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		88A29AB70C762FCDF6D9A1D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		331C5106741EE8E14B752D88 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CuidAcao/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cuidacao.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		256639833029BCA847F093AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CuidAcao/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cuidacao.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "CuidAcao" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C19BB360D63F1BA9F02BAB59 /* Debug */,
+				88A29AB70C762FCDF6D9A1D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "CuidAcao" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				331C5106741EE8E14B752D88 /* Debug */,
+				256639833029BCA847F093AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 75247572DF3E10879EEDED03 /* Project object */;
+}

@@ -1,76 +1,24 @@
-# CuidAção Android
+# CuidAção — Versão 100% Nativa (Kotlin Android + SwiftUI Xcode)
 
-Projeto de integração do CuidAção, criado a partir de dois repositórios autorizados:
+Esta branch (`native-kotlin-ios`) contém a reescrita 100% nativa do aplicativo **CuidAção** (Saúde, Meio Ambiente e Proteção Animal — Guarujá/SP), mantendo a branch `main` (Capacitor 8) intacta.
 
-- Base funcional: `kauedzzzz/tcc`.
-- Referência visual mobile: `yayayyayyay/cuidacao`.
+## Estrutura dos Projetos
 
-Os dois repositórios originais permanecem intactos.
+- **`android-kotlin/`**: Aplicativo Android nativo em **Kotlin + Jetpack Compose + Material 3**, mapa OpenStreetMap nativo (OSMDroid), integração ViaCEP, Text-to-Speech (`pt-BR`), tema Claro/Escuro/Alto Contraste e 5 níveis de fonte.
+- **`ios-xcode/`**: Aplicativo iOS nativo em **Swift 5 + SwiftUI + Apple MapKit** com projeto Xcode completo (`CuidAcao.xcodeproj`), ícone oficial em `Assets.xcassets`, integração ViaCEP, `AVSpeechSynthesizer` (`pt-BR`) e todas as telas do CuidAção.
 
-## Organização
+## Telas e Funcionalidades Migradas
+1. **Login e Cadastro** (com modo demonstração, troca rápida de tema e fonte `A+`)
+2. **Início** (busca global, serviços rápidos, notícias com leitor completo + voz alta, destaque da comunidade)
+3. **Saúde** (Guia de Medicamentos SUS/RENAME com favoritos, alertas e voz alta + Farmácia Popular com consulta real ViaCEP)
+4. **Denúncias** (Ambiental e Proteção Animal, histórico com protocolo copiável, GPS, anexo de foto e filtro de linguagem)
+5. **Comunidade** (mural de ações, apoios, comentários/feedbacks, novas publicações e voz alta)
+6. **Mapa de ONGs** (mapa interativo nativo com filtros por categoria e fichas completas)
+7. **Configurações e Acessibilidade** (perfil editável, tema Claro/Escuro/Auto, escala de fonte, alto contraste, negrito, espaçamento e alertas)
 
-- `frontend/visual/`: HTML, CSS, ícones, PWA e página de download.
-- `frontend/funcional/`: JavaScript da aplicação e módulos de mapa/GPS.
-- `frontend/referencia-mobile/`: protótipo visual importado e preservado em separado.
-- `backend/`: API HTTP e persistência.
-- `scripts/`: montagem do frontend e preparação Android.
-- `.github/workflows/`: validação web e geração de APK debug.
-
-## Decisão da primeira integração
-
-O frontend funcional One Health é o ponto de partida executável. A interface do segundo repositório foi importada integralmente para `frontend/referencia-mobile/`, mas não foi ativada automaticamente: seus formulários e eventos dependem de autenticação simulada e dados locais, diferentes dos contratos reais da API. A integração visual será feita tela a tela para não substituir funcionalidades reais por demonstrações.
-
-## Requisitos
-
-- Node.js 22 ou superior (Node 24 recomendado).
-- npm.
-- Para build Android local: Android Studio, Android SDK e JDK compatível.
-- Capacitor 8.
-
-## Desenvolvimento web
-
-```bash
-npm install
-cp .env.example .env
-npm run build:web
-npm start
-```
-
-O servidor usa a porta `PORT` (padrão 3000). Os dados persistentes ficam em `DATA_DIR/data.json`; configure um volume persistente antes de usar dados reais.
-
-## Compilar APK
-
-O WebView Android executa o frontend em uma origem local HTTPS e precisa apontar para uma API remota. Informe a URL HTTPS pública ao compilar:
-
-```bash
-export CUIDACAO_API_BASE="https://api.seudominio.com"
-npm run android:build:debug
-```
-
-O comando recusa gerar APK quando a URL da API não está configurada em HTTPS. Revise `ALLOWED_ORIGINS` na hospedagem; não utilize CORS curinga.
-
-## GitHub Actions
-
-1. Hospede o backend em Node.js, com HTTPS e armazenamento persistente.
-2. Abra **Actions** neste repositório.
-3. Execute **CuidAção — validação web e APK Android** em **Run workflow**.
-4. Informe a URL HTTPS da API em `api_base_url`.
-5. Baixe o artefato `cuidacao-android-debug-...` da execução concluída.
-
-Push e pull request validam a sintaxe e montam o frontend. O APK é compilado mediante execução manual porque depende da URL externa da API.
-
-## Limites conhecidos
-
-- A aplicação web funcional, API, mapa, GPS e ícones vieram da base One Health.
-- O protótipo mobile foi importado e isolado como referência visual.
-- O projeto Android é gerado pelo Capacitor durante o build; a pasta `android/` não é versionada.
-- Google Sign-In em WebView precisa de validação e pode exigir fluxo nativo próprio; e-mail/senha é o fallback.
-- GPS precisa ser testado em aparelho físico. O manifesto solicita permissões de localização em primeiro plano.
-- O primeiro APK será debug, destinado a testes, não um release assinado.
-- `download.html` está preparada, mas o download direto será ativado depois da primeira compilação validada e da decisão de distribuição.
-
-## Segurança
-
-Nunca versione `.env`, `JWT_SECRET`, arquivos de dados, uploads ou credenciais administrativas. Em produção, mantenha `ALLOW_DEMO_LOGIN=0`, `SEED_DEMO_DATA=0`, HTTPS e armazenamento persistente. Não coloque segredos no frontend nem no APK.
-
-Consulte `docs/BASE-FUNCIONAL-README.md` para documentação da base funcional original.
+## Release Automática (GitHub Actions)
+Sempre que houver push na branch `native-kotlin-ios` (ou execução manual em **Actions → CuidAção — Release Nativa**), o workflow `.github/workflows/native-release.yml` gera e publica separadamente na Release **`native-v2.0.0`**:
+- `cuidacao-android-kotlin.apk`
+- `cuidacao-android-kotlin-projeto.zip`
+- `cuidacao-ios-unsigned.ipa`
+- `cuidacao-ios-xcode-projeto.zip`
