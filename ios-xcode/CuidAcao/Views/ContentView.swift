@@ -2,7 +2,88 @@ import SwiftUI
 import UIKit
 import WebKit
 
-private let cuidacaoWebAppURL = URL(string: "https://cuidacao.netlify.app/")!
+private let cuidacaoBaseURLString = "https://cuidacao.netlify.app/"
+private let cuidacaoCachedAppVersionKey = "cuidacao_ios_cached_app_version"
+
+private func currentAppVersionTag() -> (short: String, build: String, combined: String) {
+    let info = Bundle.main.infoDictionary
+    let short = info?["CFBundleShortVersionString"] as? String ?? "2.2.0"
+    let build = info?["CFBundleVersion"] as? String ?? "4"
+    return (short, build, "\(short) (\(build))")
+}
+
+private func makeCacheBustedURL(basedOn existingURL: URL? = nil) -> URL {
+    let version = currentAppVersionTag()
+    let base: URL
+    if let existing = existingURL,
+       let host = existing.host?.lowercased(),
+       host.contains("cuidacao.netlify.app") {
+        base = existing
+    } else {
+        base = URL(string: cuidacaoBaseURLString)!
+    }
+
+    guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
+        return base
+    }
+    var items = (components.queryItems ?? []).filter { item in
+        item.name != "v" && item.name != "b" && item.name != "t"
+    }
+    items.append(URLQueryItem(name: "v", value: version.short))
+    items.append(URLQueryItem(name: "b", value: version.build))
+    items.append(URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970))))
+    components.queryItems = items
+    return components.url ?? base
+}
+
+private func makeFreshWebAppRequest(basedOn existingURL: URL? = nil) -> URLRequest {
+    let targetURL = makeCacheBustedURL(basedOn: existingURL)
+    var request = URLRequest(
+        url: targetURL,
+        cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
+        timeoutInterval: 30
+    )
+    request.setValue("pt-BR,pt;q=0.9", forHTTPHeaderField: "Accept-Language")
+    request.setValue("no-cache, no-store, must-revalidate", forHTTPHeaderField: "Cache-Control")
+    request.setValue("no-cache", forHTTPHeaderField: "Pragma")
+    return request
+}
+
+private func clearHttpCachesOnly(
+    in dataStore: WKWebsiteDataStore,
+    completion: @escaping () -> Void
+) {
+    URLCache.shared.removeAllCachedResponses()
+    // Limpa apenas caches de rede/disco/memória, preservando localStorage, cookies e sessão do usuário.
+    let cacheOnlyTypes: Set<String> = [
+        WKWebsiteDataTypeDiskCache,
+        WKWebsiteDataTypeMemoryCache,
+        WKWebsiteDataTypeFetchCache,
+        WKWebsiteDataTypeOfflineWebApplicationCache
+    ]
+    dataStore.removeData(ofTypes: cacheOnlyTypes, modifiedSince: .distantPast) {
+        DispatchQueue.main.async {
+            completion()
+        }
+    }
+}
+
+private func clearCacheIfAppVersionChanged(
+    in dataStore: WKWebsiteDataStore,
+    completion: @escaping () -> Void
+) {
+    let current = currentAppVersionTag().combined
+    let stored = UserDefaults.standard.string(forKey: cuidacaoCachedAppVersionKey)
+    guard stored != current else {
+        URLCache.shared.removeAllCachedResponses()
+        completion()
+        return
+    }
+    clearHttpCachesOnly(in: dataStore) {
+        UserDefaults.standard.set(current, forKey: cuidacaoCachedAppVersionKey)
+        completion()
+    }
+}
 
 struct ContentView: View {
     @EnvironmentObject var store: CuidAcaoStore
@@ -16,7 +97,6 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             CuidAcaoWebView(
-                url: cuidacaoWebAppURL,
                 reloadTrigger: reloadTrigger,
                 isLoading: $isLoading,
                 loadErrorMessage: $loadErrorMessage
@@ -75,7 +155,6 @@ struct ContentView: View {
 }
 
 private struct CuidAcaoWebView: UIViewRepresentable {
-    let url: URL
     let reloadTrigger: Int
     @Binding var isLoading: Bool
     @Binding var loadErrorMessage: String?
@@ -88,12 +167,21 @@ private struct CuidAcaoWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.allowsInlineMediaPlayback = true
+        config.defaultWebpagePreferences.allowsContentJavaScript = true
+        config.preferences.javaScriptCanOpenWindowsAutomatically = true
 
         let hideApkScriptSource = """
         (function() {
-          var style = document.createElement('style');
-          style.textContent = '#apk-download-box, a[href$=".apk"], a[href*="cuidacao.apk"] { display: none !important; }';
-          if (document.head) { document.head.appendChild(style); }
+          var css = '#apk-download-box, .apk-download-bar, .apk-download-link, a[href$=".apk"], a[href*="cuidacao.apk"], a[download$=".apk"] { display: none !important; }';
+          var inject = function() {
+            if (document.getElementById('cuidacao-ios-hide-apk')) return;
+            var style = document.createElement('style');
+            style.id = 'cuidacao-ios-hide-apk';
+            style.textContent = css;
+            (document.head || document.documentElement).appendChild(style);
+          };
+          inject();
+          document.addEventListener('DOMContentLoaded', inject);
         })();
         """
         let userScript = WKUserScript(
@@ -117,17 +205,18 @@ private struct CuidAcaoWebView: UIViewRepresentable {
         webView.scrollView.refreshControl = refreshControl
         context.coordinator.webView = webView
 
-        var request = URLRequest(url: url, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 30)
-        request.setValue("pt-BR,pt;q=0.9", forHTTPHeaderField: "Accept-Language")
-        webView.load(request)
+        clearCacheIfAppVersionChanged(in: config.websiteDataStore) {
+            webView.load(makeFreshWebAppRequest())
+        }
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
         if context.coordinator.lastReloadTrigger != reloadTrigger {
             context.coordinator.lastReloadTrigger = reloadTrigger
-            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
-            uiView.load(request)
+            clearHttpCachesOnly(in: uiView.configuration.websiteDataStore) {
+                uiView.load(makeFreshWebAppRequest())
+            }
         }
     }
 
@@ -142,10 +231,34 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             _loadErrorMessage = loadErrorMessage
         }
 
+        private func isInternalAppHost(_ host: String) -> Bool {
+            let normalized = host.lowercased()
+            return normalized == "cuidacao.netlify.app"
+                || normalized.hasSuffix(".cuidacao.netlify.app")
+                || normalized == "cuidacao-api.onrender.com"
+                || normalized.hasSuffix(".cuidacao-api.onrender.com")
+        }
+
+        private func openExternally(_ url: URL) {
+            DispatchQueue.main.async {
+                self.isLoading = false
+                self.webView?.scrollView.refreshControl?.endRefreshing()
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            }
+        }
+
         @objc func handleRefresh(_ sender: UIRefreshControl) {
-            webView?.reload()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            guard let webView = webView else {
                 sender.endRefreshing()
+                return
+            }
+            clearHttpCachesOnly(in: webView.configuration.websiteDataStore) {
+                webView.load(makeFreshWebAppRequest(basedOn: webView.url))
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                if sender.isRefreshing {
+                    sender.endRefreshing()
+                }
             }
         }
 
@@ -172,6 +285,10 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             handleError(error)
         }
 
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            webView.load(makeFreshWebAppRequest(basedOn: webView.url))
+        }
+
         private func handleError(_ error: Error) {
             let nsError = error as NSError
             if nsError.code == NSURLErrorCancelled { return }
@@ -191,15 +308,22 @@ private struct CuidAcaoWebView: UIViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
-            let host = targetURL.host?.lowercased() ?? ""
-            if navigationAction.navigationType == .linkActivated,
-               !host.isEmpty,
-               !host.contains("cuidacao.netlify.app"),
-               !host.contains("cuidacao-api.onrender.com") {
-                UIApplication.shared.open(targetURL)
+
+            let scheme = targetURL.scheme?.lowercased() ?? ""
+            if !scheme.isEmpty && !["http", "https", "about", "blob", "data"].contains(scheme) {
+                openExternally(targetURL)
                 decisionHandler(.cancel)
                 return
             }
+
+            let host = targetURL.host?.lowercased() ?? ""
+            let isUserNavigation = navigationAction.navigationType == .linkActivated || navigationAction.targetFrame == nil
+            if isUserNavigation && !host.isEmpty && !isInternalAppHost(host) {
+                openExternally(targetURL)
+                decisionHandler(.cancel)
+                return
+            }
+
             decisionHandler(.allow)
         }
 
@@ -210,14 +334,19 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             if let url = navigationAction.request.url {
-                UIApplication.shared.open(url)
+                let host = url.host?.lowercased() ?? ""
+                if !host.isEmpty && isInternalAppHost(host) {
+                    webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30))
+                } else {
+                    openExternally(url)
+                }
             }
             return nil
         }
 
         private func topViewController() -> UIViewController? {
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            let keyWindow = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
+            let keyWindow = scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.flatMap { $0.windows }.first
             var top = keyWindow?.rootViewController
             while let presented = top?.presentedViewController {
                 top = presented
@@ -231,12 +360,14 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             initiatedByFrame frame: WKFrameInfo,
             completionHandler: @escaping () -> Void
         ) {
-            let alert = UIAlertController(title: "cuidAÇÃO", message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
-            if let vc = topViewController() {
-                vc.present(alert, animated: true)
-            } else {
-                completionHandler()
+            DispatchQueue.main.async {
+                let alert = UIAlertController(title: "cuidAÇÃO", message: message, preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+                if let vc = self.topViewController() {
+                    vc.present(alert, animated: true)
+                } else {
+                    completionHandler()
+                }
             }
         }
 
@@ -246,13 +377,15 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             initiatedByFrame frame: WKFrameInfo,
             completionHandler: @escaping (Bool) -> Void
         ) {
-            let alert = UIAlertController(title: "cuidAÇÃO", message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(false) })
-            alert.addAction(UIAlertAction(title: "Confirmar", style: .default) { _ in completionHandler(true) })
-            if let vc = topViewController() {
-                vc.present(alert, animated: true)
-            } else {
-                completionHandler(false)
+            DispatchQueue.main.async {
+                let alert = UIAlertController(title: "cuidAÇÃO", message: message, preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(false) })
+                alert.addAction(UIAlertAction(title: "Confirmar", style: .default) { _ in completionHandler(true) })
+                if let vc = self.topViewController() {
+                    vc.present(alert, animated: true)
+                } else {
+                    completionHandler(false)
+                }
             }
         }
 
@@ -263,16 +396,18 @@ private struct CuidAcaoWebView: UIViewRepresentable {
             initiatedByFrame frame: WKFrameInfo,
             completionHandler: @escaping (String?) -> Void
         ) {
-            let alert = UIAlertController(title: "cuidAÇÃO", message: prompt, preferredStyle: .alert)
-            alert.addTextField { tf in tf.text = defaultText }
-            alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(nil) })
-            alert.addAction(UIAlertAction(title: "Salvar", style: .default) { _ in
-                completionHandler(alert.textFields?.first?.text)
-            })
-            if let vc = topViewController() {
-                vc.present(alert, animated: true)
-            } else {
-                completionHandler(nil)
+            DispatchQueue.main.async {
+                let alert = UIAlertController(title: "cuidAÇÃO", message: prompt, preferredStyle: .alert)
+                alert.addTextField { tf in tf.text = defaultText }
+                alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(nil) })
+                alert.addAction(UIAlertAction(title: "Salvar", style: .default) { _ in
+                    completionHandler(alert.textFields?.first?.text)
+                })
+                if let vc = self.topViewController() {
+                    vc.present(alert, animated: true)
+                } else {
+                    completionHandler(nil)
+                }
             }
         }
     }
