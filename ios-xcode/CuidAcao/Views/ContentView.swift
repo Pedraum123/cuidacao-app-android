@@ -7,8 +7,8 @@ private let cuidacaoCachedAppVersionKey = "cuidacao_ios_cached_app_version"
 
 private func currentAppVersionTag() -> (short: String, build: String, combined: String) {
     let info = Bundle.main.infoDictionary
-    let short = info?["CFBundleShortVersionString"] as? String ?? "2.2.0"
-    let build = info?["CFBundleVersion"] as? String ?? "4"
+    let short = info?["CFBundleShortVersionString"] as? String ?? "2.2.1"
+    let build = info?["CFBundleVersion"] as? String ?? "5"
     return (short, build, "\(short) (\(build))")
 }
 
